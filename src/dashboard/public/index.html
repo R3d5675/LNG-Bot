@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GamingBot Panel • لوحة تحكم البوت</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="panel-layout">
+        <!-- Sidebar (Minecraft Hosting Style) -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">⛏️</div>
+                <div>
+                    <h1>CRAFT<span>PANEL</span></h1>
+                    <span class="sub">Discord Server System</span>
+                </div>
+            </div>
+
+            <div class="server-selector">
+                <label>السيرفر النشط (Guild)</label>
+                <select id="guildSelect">
+                    <option value="default">جاري التحميل...</option>
+                </select>
+            </div>
+
+            <nav class="nav-menu">
+                <button class="nav-item active" data-tab="console">
+                    <span>🖥️</span> الكونسول والحالة
+                </button>
+                <button class="nav-item" data-tab="welcome">
+                    <span>👋</span> الترحيب والرتب
+                </button>
+                <button class="nav-item" data-tab="tickets">
+                    <span>🎫</span> نظام التذاكر
+                </button>
+                <button class="nav-item" data-tab="automod">
+                    <span>🛡️</span> الحماية والسجلات
+                </button>
+                <button class="nav-item" data-tab="economy">
+                    <span>🪙</span> الاقتصاد والمستويات
+                </button>
+                <button class="nav-item" data-tab="voice">
+                    <span>🔊</span> الرومات المؤقتة
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="status-pill" id="botStatusPill">
+                    <span class="dot offline"></span>
+                    <span id="botStatusText">جاري الاتصال...</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="topbar">
+                <div class="topbar-title">
+                    <h2 id="pageTitle">لوحة التحكم الرئيسية</h2>
+                    <span class="node-badge">Node: EU-Gaming-01</span>
+                </div>
+                <div class="topbar-metrics">
+                    <div class="metric-chip"><span>📡 Ping:</span> <b id="metricPing">0ms</b></div>
+                    <div class="metric-chip"><span>🧠 RAM:</span> <b id="metricRam">0 MB</b></div>
+                    <div class="metric-chip"><span>⏱️ Uptime:</span> <b id="metricUptime">0s</b></div>
+                </div>
+            </header>
+
+            <!-- Tab: Console & Overview -->
+            <section class="tab-panel active" id="tab-console">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">حالة البوت</div>
+                        <div class="stat-value" id="cardStatus">Offline</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">السيرفرات</div>
+                        <div class="stat-value" id="cardGuilds">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">إجمالي الأعضاء</div>
+                        <div class="stat-value" id="cardUsers">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">الأمر الرئيسي</div>
+                        <div class="stat-value mono">/server-setup</div>
+                    </div>
+                </div>
+
+                <div class="console-box">
+                    <div class="console-header">
+                        <span>>_ Live Server Console</span>
+                        <span class="console-badge">STDOUT</span>
+                    </div>
+                    <div class="console-body" id="consoleOutput">
+                        <div class="log-line info">[INFO] Initializing CraftPanel Dashboard...</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Welcome & AutoRole -->
+            <section class="tab-panel" id="tab-welcome">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>👋 إعدادات الترحيب والمغادرة</h3>
+                        <label class="switch">
+                            <input type="checkbox" id="welcomeEnabled">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>روم الترحيب (Welcome Channel)</label>
+                            <select id="welcomeChannel" class="channel-select"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>رتبة تلقائية عند الدخول (Auto Role)</label>
+                            <select id="welcomeAutoRole" class="role-select"></select>
+                        </div>
+                        <div class="form-group full">
+                            <label>رسالة الترحيب (استخدم {user} و {server})</label>
+                            <textarea id="welcomeMessage" rows="2"></textarea>
+                        </div>
+                        <div class="form-group full">
+                            <label>رسالة المغادرة</label>
+                            <textarea id="leaveMessage" rows="2"></textarea>
+                        </div>
+                    </div>
+                    <button class="btn-primary" onclick="saveSection('welcome')">💾 حفظ إعدادات الترحيب</button>
+                </div>
+            </section>
+
+            <!-- Tab: Tickets -->
+            <section class="tab-panel" id="tab-tickets">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>🎫 إعدادات نظام التذاكر</h3>
+                        <label class="switch">
+                            <input type="checkbox" id="ticketsEnabled">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>روم لوحة التذاكر</label>
+                            <select id="ticketChannel" class="channel-select"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>روم سجل التذاكر (Logs)</label>
+                            <select id="ticketLogChannel" class="channel-select"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>رتبة الدعم الفني (Support Role)</label>
+                            <select id="ticketSupportRole" class="role-select"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>عنوان لوحة التذاكر</label>
+                            <input type="text" id="ticketTitle">
+                        </div>
+                        <div class="form-group full">
+                            <label>وصف لوحة التذاكر</label>
+                            <textarea id="ticketDesc" rows="2"></textarea>
+                        </div>
+                    </div>
+                    <div class="btn-row">
+                        <button class="btn-primary" onclick="saveSection('tickets')">💾 حفظ إعدادات التذاكر</button>
+                        <button class="btn-secondary" onclick="sendTicketPanel()">📤 إرسال لوحة التذاكر للروم</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: AutoMod & Logs -->
+            <section class="tab-panel" id="tab-automod">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>🛡️ الحماية التلقائية (AutoMod)</h3>
+                    </div>
+                    <div class="toggle-list">
+                        <div class="toggle-item">
+                            <div>
+                                <strong>منع الروابط (Anti-Link)</strong>
+                                <p>حذف أي رابط دعوة ديسكورد أو موقع تلقائياً</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="antiLink">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-item">
+                            <div>
+                                <strong>منع السبام (Anti-Spam)</strong>
+                                <p>حماية الشات من التكرار المفرط</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="antiSpam">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-top: 16px;">
+                        <label>روم سجل الإدارة (Mod Logs)</label>
+                        <select id="modLogChannel" class="channel-select"></select>
+                    </div>
+                    <button class="btn-primary" onclick="saveAutoModAndLogs()">💾 حفظ الحماية والسجلات</button>
+                </div>
+            </section>
+
+            <!-- Tab: Economy & Leveling -->
+            <section class="tab-panel" id="tab-economy">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>🪙 الاقتصاد والمستويات</h3>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>تفعيل نظام المستويات (XP)</label>
+                            <label class="switch">
+                                <input type="checkbox" id="levelingEnabled">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>XP لكل رسالة</label>
+                            <input type="number" id="xpPerMessage" value="15">
+                        </div>
+                        <div class="form-group">
+                            <label>تفعيل نظام الاقتصاد</label>
+                            <label class="switch">
+                                <input type="checkbox" id="economyEnabled">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>مبلغ المكافأة اليومية (Daily)</label>
+                            <input type="number" id="dailyAmount" value="250">
+                        </div>
+                    </div>
+                    <button class="btn-primary" onclick="saveEcoAndLevel()">💾 حفظ الاقتصاد والمستويات</button>
+                </div>
+            </section>
+
+            <!-- Tab: Temp Voice & Suggestions -->
+            <section class="tab-panel" id="tab-voice">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>🔊 الرومات الصوتية المؤقتة والاقتراحات</h3>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>تفعيل الرومات المؤقتة (Join to Create)</label>
+                            <label class="switch">
+                                <input type="checkbox" id="tempVoiceEnabled">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>روم إنشاء الرومات (Voice Channel)</label>
+                            <select id="tempVoiceChannel" class="channel-select"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>روم الاقتراحات</label>
+                            <select id="suggestChannel" class="channel-select"></select>
+                        </div>
+                    </div>
+                    <button class="btn-primary" onclick="saveVoiceAndSuggest()">💾 حفظ الإعدادات</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="toast" class="toast">تم الحفظ بنجاح!</div>
+    <script src="app.js"></script>
+</body>
+</html>
