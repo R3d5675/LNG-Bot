@@ -1,5 +1,5 @@
-const { Events, PermissionFlagsBits } = require('discord.js');
-const { getGuildConfig, getUserData, updateUserData } = require('../database/db');
+const { Events, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
+const { getGuildConfig, getUserData, updateUserData, addConsoleLog } = require('../database/db');
 
 const xpCooldowns = new Map();
 
@@ -8,6 +8,32 @@ module.exports = {
     async execute(message) {
         if (!message.guild || message.author.bot) return;
         const cfg = getGuildConfig(message.guild.id);
+
+        // Anti-Hack Trap Channel (3 days timeout)
+        if (cfg.automod?.trapChannelId && message.channel.id === cfg.automod.trapChannelId) {
+            if (!message.member.permissions.has(PermissionFlagsBits.Administrator)) {
+                await message.delete().catch(() => {});
+                const threeDaysMs = 3 * 24 * 60 * 60 * 1000;
+                await message.member.timeout(threeDaysMs, 'Sent message in Anti-Hack Trap Channel').catch(() => {});
+                addConsoleLog('WARN', `Trap triggered by ${message.author.tag} in ${message.guild.name} (3d timeout)`);
+
+                if (cfg.logs?.modLogChannelId) {
+                    const logCh = message.guild.channels.cache.get(cfg.logs.modLogChannelId);
+                    if (logCh) {
+                        await logCh.send({
+                            embeds: [
+                                new EmbedBuilder()
+                                    .setColor('#ef4444')
+                                    .setTitle('🛡️ Anti-Hack Trap Triggered')
+                                    .setDescription(`**العضو:** ${message.author.tag} (<@${message.author.id}>)\n**الإجراء:** حذف الرسالة + Timeout 3 أيام`)
+                                    .setTimestamp()
+                            ]
+                        }).catch(() => {});
+                    }
+                }
+                return;
+            }
+        }
 
         // AutoMod: Anti-Link
         if (cfg.automod.antiLink && !message.member.permissions.has(PermissionFlagsBits.ManageMessages)) {
